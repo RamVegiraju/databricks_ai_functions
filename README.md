@@ -51,4 +51,3 @@ the source for its prerequisites.
 - [Built-in AI Functions reference](https://docs.databricks.com/aws/en/sql/language-manual/functions/)
 - [AI Functions regional availability](https://docs.databricks.com/aws/en/large-language-models/ai-functions#availability)
 - [Unity Catalog Volumes](https://docs.databricks.com/aws/en/volumes/)
-
