@@ -5,6 +5,10 @@ introductory Databricks notebook for parsing a batch of documents with Python.
 It follows the documented pattern of reading files with Spark's `binaryFile`
 reader and invoking `ai_parse_document` through `expr()`.
 
+[`parse_document_rest.py`](parse_document_rest.py) is a local Python sample for
+the REST API. It downloads a blank IRS Form W-9, uploads it to a Unity Catalog
+Volume, invokes AI Parse Document, and saves the response as local JSON.
+
 The notebook:
 
 - downloads eight blank IRS PDF forms into a Unity Catalog Volume;
@@ -13,7 +17,85 @@ The notebook:
 - converts the results to JSON for straightforward Python exploration; and
 - displays a document summary and extracted content preview.
 
-## Requirements
+## Run the local REST API sample in any workspace
+
+The REST API accepts a source file in a Unity Catalog Volume. The local sample
+performs the required upload before parsing. It uses a named Databricks CLI
+profile so the target workspace is always explicit.
+
+### 1. Install local prerequisites
+
+Install:
+
+- Python 3.10 or later
+- [`uv`](https://docs.astral.sh/uv/)
+- [Databricks CLI 1.0 or later](https://docs.databricks.com/dev-tools/cli/install)
+
+Clone the repository, open this sample directory, and install the locked Python
+environment:
+
+```bash
+uv sync
+```
+
+### 2. Authenticate to the target workspace
+
+Choose a profile name and authenticate to the workspace URL. Each user should
+use the URL shown in their own workspace, without `/login.html` or query
+parameters:
+
+```bash
+databricks auth login \
+  --host https://YOUR-WORKSPACE-HOST \
+  --profile YOUR_PROFILE
+
+databricks current-user me --profile YOUR_PROFILE
+```
+
+The profile needs access to an existing Unity Catalog catalog. To let the
+script create its default schema and managed Volume, the identity also needs
+`USE CATALOG` and `CREATE SCHEMA` on the catalog. Creating a Volume requires
+`USE SCHEMA` and `CREATE VOLUME` on the schema. Existing storage requires
+`READ VOLUME` and `WRITE VOLUME`.
+
+### 3. Run the complete workflow
+
+The following command creates `ai_functions_demos.document_samples` when it is
+missing, downloads the blank W-9 locally, uploads it, parses it, and writes the
+complete response to `parsed_document.json`:
+
+```bash
+uv run python parse_document_rest.py \
+  --profile YOUR_PROFILE \
+  --catalog YOUR_CATALOG \
+  --create-storage
+```
+
+If the schema and Volume already exist, omit `--create-storage`. Override any
+resource or file setting explicitly:
+
+```bash
+uv run python parse_document_rest.py \
+  --profile YOUR_PROFILE \
+  --catalog YOUR_CATALOG \
+  --schema YOUR_SCHEMA \
+  --volume YOUR_VOLUME \
+  --remote-name sample-w9.pdf \
+  --download-path ./downloads/fw9.pdf \
+  --output ./output/parsed-w9.json \
+  --page-range "1-2"
+```
+
+Run `uv run python parse_document_rest.py --help` for the complete command
+reference. The script validates the target storage before downloading or
+uploading anything. API and permission errors are returned by the Databricks
+SDK with the workspace request ID for troubleshooting.
+
+The selected identity also needs access to the `ai-functions` API. The REST API
+supports files up to 100 pages and 100 MB and is limited to 120 pages per minute
+per workspace by default.
+
+## Notebook requirements
 
 - **Serverless compute only**, with serverless environment version 3 or later.
 - A workspace and region where `ai_parse_document` is available.
