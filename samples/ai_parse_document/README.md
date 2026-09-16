@@ -95,6 +95,53 @@ The selected identity also needs access to the `ai-functions` API. The REST API
 supports files up to 100 pages and 100 MB and is limited to 120 pages per minute
 per workspace by default.
 
+### 4. Inspect the response
+
+The script writes the complete REST response to the path passed with `--output`.
+A successful response resembles the following abbreviated example:
+
+```json
+{
+  "document": {
+    "pages": [
+      {
+        "id": 0,
+        "image_uri": null
+      }
+    ],
+    "elements": [
+      {
+        "id": 0,
+        "type": "page_header",
+        "content": "Form W-9",
+        "description": null,
+        "bbox": [
+          {
+            "coord": [95, 92, 272, 154],
+            "page_id": 0
+          }
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "error_status": null,
+  "metadata": {
+    "id": "<request-id>",
+    "version": "2.0",
+    "file_metadata": {
+      "file_path": "/Volumes/my_catalog/my_schema/my_volume/sample-w9.pdf",
+      "file_name": "sample-w9.pdf",
+      "file_size": 140815,
+      "file_modification_time": "Wed, 16 Sep 2026 03:35:15 GMT"
+    }
+  }
+}
+```
+
+The full response contains every parsed page and element. When individual pages
+cannot be parsed, `error_status` contains their page IDs and error messages.
+
 ## Notebook requirements
 
 - **Serverless compute only**, with serverless environment version 3 or later.
