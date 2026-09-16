@@ -17,13 +17,27 @@ The notebook:
 - converts the results to JSON for straightforward Python exploration; and
 - displays a document summary and extracted content preview.
 
-## Run the local REST API sample in any workspace
+## Run the local REST API sample in a supported workspace
 
 The REST API accepts a source file in a Unity Catalog Volume. The local sample
 performs the required upload before parsing. It uses a named Databricks CLI
 profile so the target workspace is always explicit.
 
-### 1. Install local prerequisites
+### 1. Confirm workspace support
+
+Before starting, confirm that:
+
+- the workspace is enabled for Unity Catalog;
+- `ai_parse_document` is available in the workspace region;
+- the identity used by the CLI can access the `ai-functions` API; and
+- an existing Unity Catalog catalog is available for the sample resources.
+
+For the notebook workflow, the workspace must also have serverless compute
+enabled, and the user must have access to a serverless usage policy with a
+nonzero budget. See the [Document Parsing requirements](https://docs.databricks.com/aws/en/agents/agent-bricks/document-parsing#requirements)
+and [AI Functions regional availability](https://docs.databricks.com/aws/en/large-language-models/ai-functions#availability).
+
+### 2. Install local prerequisites
 
 Install:
 
@@ -38,7 +52,7 @@ environment:
 uv sync
 ```
 
-### 2. Authenticate to the target workspace
+### 3. Authenticate and choose a catalog
 
 Choose a profile name and authenticate to the workspace URL. Each user should
 use the URL shown in their own workspace, without `/login.html` or query
@@ -50,15 +64,21 @@ databricks auth login \
   --profile YOUR_PROFILE
 
 databricks current-user me --profile YOUR_PROFILE
+databricks catalogs list --profile YOUR_PROFILE
 ```
 
-The profile needs access to an existing Unity Catalog catalog. To let the
-script create its default schema and managed Volume, the identity also needs
-`USE CATALOG` and `CREATE SCHEMA` on the catalog. Creating a Volume requires
-`USE SCHEMA` and `CREATE VOLUME` on the schema. Existing storage requires
-`READ VOLUME` and `WRITE VOLUME`.
+Choose an existing catalog from the final command where you are allowed to
+create or use the sample resources. System catalogs such as `system` and the
+read-only `samples` catalog are not suitable. If no writable catalog is listed,
+ask a workspace administrator to provide one and grant the required privileges.
 
-### 3. Run the complete workflow
+To let the script create its default schema, the identity needs `USE CATALOG`
+and `CREATE SCHEMA` on the catalog. Creating the managed Volume requires
+`USE CATALOG` on the catalog plus `USE SCHEMA` and `CREATE VOLUME` on the
+schema. Using an existing Volume requires `USE CATALOG`, `USE SCHEMA`,
+`READ VOLUME`, and `WRITE VOLUME`.
+
+### 4. Run the complete workflow
 
 The following command creates `ai_functions_demos.document_samples` when it is
 missing, downloads the blank W-9 locally, uploads it, parses it, and writes the
@@ -95,7 +115,7 @@ The selected identity also needs access to the `ai-functions` API. The REST API
 supports files up to 100 pages and 100 MB and is limited to 120 pages per minute
 per workspace by default.
 
-### 4. Inspect the response
+### 5. Inspect the response
 
 The script writes the complete REST response to the path passed with `--output`.
 A successful response resembles the following abbreviated example:
@@ -146,6 +166,7 @@ cannot be parsed, `error_status` contains their page IDs and error messages.
 
 - **Serverless compute only**, with serverless environment version 3 or later.
 - A workspace and region where `ai_parse_document` is available.
+- Access to a serverless usage policy with a nonzero budget.
 - Permission to create a schema, managed Volume, and Delta table in the chosen
   Unity Catalog catalog.
 - Outbound HTTPS access to `www.irs.gov` for the sample download.
@@ -217,6 +238,8 @@ Validated on Databricks serverless compute on August 25, 2026:
 
 ## Additional resources
 
+- [Document Parsing guide](https://docs.databricks.com/aws/en/agents/agent-bricks/document-parsing)
+- [AI Parse Document REST API](https://docs.databricks.com/api/ai-functions/v1/ai-parse-document)
 - [`ai_parse_document` function reference (Python)](https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_parse_document?language=Python)
 - [Azure Databricks `ai_parse_document` reference](https://learn.microsoft.com/azure/databricks/sql/language-manual/functions/ai_parse_document)
 - [Databricks AI Functions overview](https://docs.databricks.com/aws/en/large-language-models/ai-functions)

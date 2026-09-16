@@ -6,9 +6,9 @@ mixing setup instructions or generated resources across demos.
 
 ## Samples
 
-| AI Function | Description | Notebook |
+| AI Function | Description | Resources |
 |---|---|---|
-| [`ai_parse_document`](samples/ai_parse_document/) | Parse a batch of PDFs into structured `VARIANT` output and explore it with Python. | [Open notebook](samples/ai_parse_document/ai_parse_document_intro.ipynb) |
+| [`ai_parse_document`](samples/ai_parse_document/) | Parse documents into structured output through a serverless notebook or the REST API. | [Notebook](samples/ai_parse_document/ai_parse_document_intro.ipynb) · [REST sample](samples/ai_parse_document/parse_document_rest.py) · [Setup guide](samples/ai_parse_document/README.md) |
 
 ## Repository structure
 
@@ -16,7 +16,10 @@ mixing setup instructions or generated resources across demos.
 samples/
 └── <ai_function_name>/
     ├── README.md                  # Requirements, setup, and validation
-    └── <sample_notebook>.ipynb   # Portable Databricks notebook
+    ├── <sample_notebook>.ipynb   # Portable Databricks notebook
+    ├── <local_sample>.py         # Optional local or REST workflow
+    ├── pyproject.toml            # Optional local dependencies
+    └── tests/                    # Optional local tests
 ```
 
 New examples should use one folder per AI Function. Keep sample-specific
@@ -26,11 +29,13 @@ that folder's README. Add every new sample to the table above.
 ## Using a sample
 
 1. Open the sample folder and read its README.
-2. Import the `.ipynb` into a Databricks workspace or open it from a Databricks
-   Git folder.
-3. Review the notebook's catalog, schema, Volume, and output names.
-4. Attach the compute type required by that specific AI Function.
-5. Run all cells.
+2. Choose the notebook or local workflow documented for that sample.
+3. For a notebook, import the `.ipynb` into a Databricks workspace or open it
+   from a Databricks Git folder, review its resource names, attach the required
+   compute, and run all cells.
+4. For a local workflow, install its dependencies, authenticate with a named
+   Databricks CLI profile, and run the documented command against an explicitly
+   selected workspace and catalog.
 
 AI Function availability, compute requirements, and regional support vary by
 function. Treat each sample's README and the linked official documentation as
